@@ -396,13 +396,13 @@ function hoist_pops_over_leaves!(m::MCFG)
             end || continue
             for (j, src) in enumerate(srcs)
                 b = m.blocks[src]
-                moved = j == 1 ? pops : map(pops) do s
-                    id = alloc_id!(m)
-                    m.types[id] = s.type
-                    m.codelocs[id] = s.codeloc
-                    MStmt(id, s.stmt, s.type, s.codeloc, s.flag)
-                end
-                for s in moved
+                for s in pops
+                    if j > 1
+                        id = alloc_id!(m)
+                        m.types[id] = s.type
+                        m.codelocs[id] = s.codeloc
+                        s = MStmt(id, s.stmt, s.type, s.codeloc, s.flag)
+                    end
                     insert!(b.body, length(b.body), s)    # before the leave
                 end
             end

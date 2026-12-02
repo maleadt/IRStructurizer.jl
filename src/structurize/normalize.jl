@@ -561,8 +561,11 @@ function drop_undef_args!(m::MCFG)
         push!(incoming[e.target], e)
     end
     for (bid, b) in enumerate(m.blocks)
-        keep = [k for (k, a) in enumerate(b.args)
-                if a in used || any(e -> !(e.args[k] isa Undef), incoming[bid])]
+        keep = Int[]
+        for k in eachindex(b.args)
+            (b.args[k] in used || any(e -> !(e.args[k] isa Undef), incoming[bid])) &&
+                push!(keep, k)
+        end
         length(keep) == length(b.args) && continue
         b.args = b.args[keep]
         for e in incoming[bid]
