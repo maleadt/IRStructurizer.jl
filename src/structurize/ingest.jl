@@ -178,8 +178,9 @@ function prune_unreachable!(m::MCFG)
     isgone(@nospecialize(v)) = v isa SSAValue && !(v.id in upsilons)
     for b in m.blocks
         for (i, s) in enumerate(b.body)
-            s.stmt isa Core.PhiCNode && any(isgone, s.stmt.values) || continue
-            b.body[i] = MStmt(s.id, Core.PhiCNode(filter(!isgone, s.stmt.values)), s.type,
+            stmt = s.stmt
+            stmt isa Core.PhiCNode && any(isgone, stmt.values) || continue
+            b.body[i] = MStmt(s.id, Core.PhiCNode(filter(!isgone, stmt.values)), s.type,
                               s.codeloc, s.flag)
         end
     end

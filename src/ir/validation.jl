@@ -228,8 +228,9 @@ function has_value_return(block::Block)
     t = block.terminator
     t isa ReturnNode && isdefined(t, :val) && return true
     for (_, entry) in block.body
-        entry.stmt isa ControlFlowOp || continue
-        any(has_value_return, blocks(entry.stmt)) && return true
+        stmt = entry.stmt
+        stmt isa ControlFlowOp || continue
+        any(has_value_return, blocks(stmt)::Tuple{Vararg{Block}}) && return true
     end
     return false
 end
